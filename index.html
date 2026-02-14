@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine ❤️</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  color: white;
+  z-index: 2;
+}
+
+#heartCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+}
+
+.start-text {
+  font-size: 3em;
+  text-align: center;
+  text-shadow: 0 0 20px #fff, 0 0 40px #ff004c;
+  opacity: 1;
+  transition: 1s;
+}
+.hide-text { opacity: 0; }
+
+.polaroid {
+  width: 200px;
+  background: white;
+  padding: 10px 10px 40px 10px;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  position: absolute;
+  top: -400px;
+  opacity: 0;
+  z-index: 1;
+  transform-origin: center;
+  transition: transform 1.2s ease-out, top 1.2s ease-out, opacity 1.2s;
+}
+.polaroid img { width: 100%; border-radius: 4px; }
+#photo1 { left: 20%; transform: rotate(-10deg); }
+#photo2 { right: 20%; transform: rotate(10deg); }
+
+.drop {
+  top: 25% !important;
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) rotate(0deg);
+  animation: bounce 1.2s forwards;
+}
+@keyframes bounce {
+  0% { transform: translateY(-400px) scale(0.8); }
+  60% { transform: translateY(30px) scale(1.05); }
+  80% { transform: translateY(-10px) scale(0.98); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+.name { 
+  position:absolute; 
+  bottom:18%; 
+  font-size:2.3em; 
+  font-weight:bold; 
+  background: linear-gradient(90deg,#ff0033,#ff66aa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px #ff3366, 0 0 40px #ff6699;
+  opacity:0; 
+  transform: scale(0.5);
+  transition:1.5s; 
+  z-index:3; 
+}
+.show-name { opacity:1; transform: scale(1); }
+
+.romantic-text { 
+  position:absolute; 
+  bottom:10%; 
+  font-size:1.3em; 
+  width:75%; 
+  text-align:center; 
+  color: #ff6699; 
+  text-shadow: 0 0 15px #ff3366;
+  opacity:0; 
+  transform: scale(0.8);
+  transition:1s; 
+  z-index:3; 
+  white-space: pre-wrap;
+}
+.show-text { opacity:1; transform: scale(1); }
+
+.start-btn {
+  position:absolute; bottom:5%; padding:12px 25px; background:#ff004c; border:none; border-radius:30px; color:white; font-size:16px; cursor:pointer; z-index:3;
+}
+.start-btn:hover { background:#ff3366; }
+
+#mobileBtn {
+  position: fixed;
+  bottom: 5px;
+  right: 5px;
+  width: 30px;
+  height: 30px;
+  opacity: 0.01; 
+  z-index: 5;
+  cursor: pointer;
+  border: none;
+  border-radius: 50%;
+  background: #ff004c;
+}
+</style>
+</head>
+<body>
+
+<canvas id="heartCanvas"></canvas>
+
+<div class="container">
+
+  <div class="start-text" id="startText">SELAMAT HARI VALENTINE SAYANG ❤️</div>
+
+  <div class="polaroid" id="photo1"><img src="photo1.jpg"></div>
+  <div class="polaroid" id="photo2"><img src="photo2.jpg"></div>
+
+  <div class="name" id="nama">Chelsea Felicia ❤️</div>
+  <div class="romantic-text" id="romanticText"></div>
+
+  <audio id="music" preload="auto">
+      <source src="penjaga_short.mp3" type="audio/mpeg">
+  </audio>
+
+  <button class="start-btn" onclick="startLove()">Klik Untuk Mulai ❤️</button>
+  <button id="mobileBtn" onclick="triggerMusic()"></button>
+</div>
+
+<script>
+// Partikel hati
+const canvas = document.getElementById('heartCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let hearts = [];
+const colors = ['#ff4d6d','#ff1a4c','#ff80a6','#ff3366'];
+
+function random(min,max){return Math.random()*(max-min)+min;}
+
+function createHearts(num){
+  for(let i=0;i<num;i++){
+    hearts.push({
+      x: random(0,canvas.width),
+      y: random(-canvas.height,0),
+      size: random(5,15),
+      speed: random(0.2,0.8),
+      color: colors[Math.floor(random(0,colors.length))],
+      shape: Math.random()<0.2 ? 'love' : 'circle'
+    });
+  }
+}
+
+function drawHearts(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let h of hearts){
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = h.color;
+    ctx.beginPath();
+    if(h.shape==='love'){
+      let x = h.x, y = h.y, size = h.size;
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x, y-size/2, x-size, y-size/2, x-size, y);
+      ctx.bezierCurveTo(x-size, y+size/2, x, y+size, x, y+size*1.2);
+      ctx.bezierCurveTo(x, y+size, x+size, y+size/2, x+size, y);
+      ctx.bezierCurveTo(x+size, y-size/2, x, y-size/2, x, y);
+      ctx.fill();
+    } else {
+      ctx.arc(h.x,h.y,h.size,0,Math.PI*2);
+      ctx.fill();
+    }
+    h.y += h.speed;
+    if(h.y>canvas.height) h.y = -10;
+  }
+  requestAnimationFrame(drawHearts);
+}
+
+createHearts(80);
+drawHearts();
+
+// Typing effect
+const romanticMessage = `Kamu adalah alasan kenapa aku percaya bahwa cinta itu benar-benar ada.\nBersamamu, setiap hari terasa seperti cerita indah yang tidak ingin aku akhiri.`;
+
+function typeText(element, text, delay=50){
+  let i = 0;
+  element.innerHTML = '';
+  let interval = setInterval(()=>{
+    element.innerHTML += text[i];
+    i++;
+    if(i>=text.length) clearInterval(interval);
+  }, delay);
+}
+
+// Tombol klik
+function startLove(){
+  const music = document.getElementById("music");
+  music.play().catch(()=>{});
+
+  document.querySelector(".start-btn").style.display = "none";
+  document.getElementById("startText").classList.add("hide-text");
+
+  setTimeout(()=>{ document.getElementById("photo1").classList.add("drop"); },400);
+  setTimeout(()=>{ document.getElementById("photo2").classList.add("drop"); },1000);
+  setTimeout(()=>{ document.getElementById("nama").classList.add("show-name"); },1800);
+  setTimeout(()=>{
+    document.getElementById("romanticText").classList.add("show-text");
+    typeText(document.getElementById("romanticText"), romanticMessage, 50);
+  },2500);
+}
+
+// Tombol mini untuk mobile autoplay
+function triggerMusic(){
+  const music = document.getElementById("music");
+  music.play().catch(()=>{});
+  document.getElementById("mobileBtn").style.display = "none";
+}
+</script>
+
+</body>
+</html>
